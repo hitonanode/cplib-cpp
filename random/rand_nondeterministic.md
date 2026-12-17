@@ -19,6 +19,9 @@ int d = rng_fast(-10, 10);    // [-10, 10)
 uint64_t e = rng_fast.next_u64();
 uint32_t f = rng_fast.next_u32();
 uint16_t g = rng_fast.next_u16();
+int h = rng_fast.rand_i32(-10, 10);  // [-10, 10)
+int64_t i = rng_fast.rand_i64(-1000000000000, 1000000000000);  // [-10^12, 10^12)
+double j = rng_fast.rand_double(-1.0, 1.0);  // [-1.0, 1.0)
 ```
 
 実行ごとに異なるシードを利用する場合は，例えば次のように初期化する．
@@ -32,5 +35,7 @@ FastRNG rng_fast(
 ```
 
 `RNGMt19937` は `long long` の範囲を扱える．`FastRNG` は軽量で，`operator()(uint32_t n)` では乗算によって値を $[0, n)$ に写すため，剰余を利用する場合に生じる偏りを避けられる．区間を指定する関数には空でない半開区間を与えること．
+
+`FastRNG` の `rand_i32(l, r)`, `rand_i64(l, r)` は $[l, r)$ に含まれる整数を，`rand_double(l, r)` は $[l, r)$ に含まれる実数を一様ランダムに生成する．`rand_i32`, `rand_i64` は棄却法を用いるため，区間の幅によらず偏りがない．`rand_double` では $r - l$ が `double` で有限の値となる必要がある．
 
 ヘッダ内では固定シードで初期化したグローバル変数 `FastRNG rnd` も定義されているため，単に `rnd(r)` または `rnd(l, r)` として利用できる．

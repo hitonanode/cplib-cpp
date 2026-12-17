@@ -1,6 +1,7 @@
 #pragma once
 #include <cassert>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <random>
 
@@ -70,6 +71,32 @@ struct FastRNG {
     }
 
     uint16_t next_u16() { return next_u64() >> 48; }
+
+    // Uniform random integer in [l, r)
+    int rand_i32(int l, int r) { return int(rand_i64(l, r)); }
+
+    // Uniform random integer in [l, r)
+    // Unbiased for any width (Lemire's method)
+    int64_t rand_i64(int64_t l, int64_t r) {
+        assert(l < r);
+        const uint64_t width = uint64_t(r) - uint64_t(l);
+        unsigned __int128 prod = (unsigned __int128)next_u64() * width;
+        if (uint64_t(prod) < width) {
+            const uint64_t threshold = -width % width; // 2^64 mod width
+            while (uint64_t(prod) < threshold) prod = (unsigned __int128)next_u64() * width;
+        }
+        return int64_t(uint64_t(l) + uint64_t(prod >> 64));
+    }
+
+    // Uniform random real number in [l, r)
+    double rand_double(double l, double r) {
+        assert(l < r);
+        assert(std::isfinite(r - l));
+        while (true) {
+            const double ret = l + (r - l) * ((next_u64() >> 11) * 0x1.0p-53);
+            if (ret < r) return ret; // `ret` may be rounded up to `r`
+        }
+    }
 };
 inline FastRNG rnd(123456789);
 // FastRNG rnd(std::chrono::steady_clock::now().time_since_epoch().count());

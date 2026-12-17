@@ -47,14 +47,19 @@ template <int UPDATE_INTERVAL = 256> struct Annealer {
     }
 
     template <class RNG, class Sampler>
-    bool accept_score(int delta_score, RNG &rng, const Sampler &sampler) const {
+    bool accept_score(double delta_score, RNG &rng, const Sampler &sampler) const {
         if (delta_score >= 0) return true;
         return sampler.check_sa(-delta_score, temp, rng.next_u16());
     }
 
     template <class RNG, class Sampler>
-    bool accept_cost(int delta_cost, RNG &rng, const Sampler &sampler) const {
+    bool accept_cost(double delta_cost, RNG &rng, const Sampler &sampler) const {
         if (delta_cost <= 0) return true;
         return sampler.check_sa(delta_cost, temp, rng.next_u16());
     }
 };
+// double begin_temp, end_temp;
+// int NUM_ITER;
+// Annealer<256> annealer(begin_temp, end_temp, NUM_ITER);
+//
+// annealer.update(iter):
